@@ -332,6 +332,20 @@ class qtype_coderunner_renderer extends qtype_renderer {
             $fb = file_rewrite_pluginfile_urls($fb, 'pluginfile.php', $contextid, 'qtype_coderunner', 'feedbackfiles', $itemid);
         }
 
+        // Fire event to allow plugins to add feedback.
+        $feedbackholder = (object) ['html' => ''];
+        \qtype_coderunner\event\question_graded::create([
+            'context' => \context_system::instance(),
+            'other' => [
+                'outcome' => $outcome,
+                'qa' => $qa,
+                'feedbackholder' => $feedbackholder,
+            ],
+        ])->trigger();
+        if (!empty($feedbackholder->html)) {
+            $fb .= $feedbackholder->html;
+        }
+
         // Pass the feedback through format_text to activate filters.
         // Try to ensure it makes minimal changes.
 
