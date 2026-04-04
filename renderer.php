@@ -332,19 +332,28 @@ class qtype_coderunner_renderer extends qtype_renderer {
             $fb = file_rewrite_pluginfile_urls($fb, 'pluginfile.php', $contextid, 'qtype_coderunner', 'feedbackfiles', $itemid);
         }
 
+        //EDIT START
         // Fire event to allow plugins to add feedback.
-        $feedbackholder = (object) ['html' => ''];
-        \qtype_coderunner\event\question_graded::create([
-            'context' => \context_system::instance(),
-            'other' => [
+        // Here we use an object because it is passed by reference  by default in modern PHP
+        global $USER;
+        $holder = (object) ['htmls' => []];
+        \qtype_coderunner\event\question_feedbacked::create([
+            'context' => \context_system::instance(), // System context
+            'objectid' => $qa->get_last_step()->get_id(), //Question attempt step
+            'userid' => $USER->id,
+            'other' => [ // our custom data
                 'outcome' => $outcome,
                 'qa' => $qa,
-                'feedbackholder' => $feedbackholder,
+                'feedbackholder' => $holder,
             ],
-        ])->trigger();
-        if (!empty($feedbackholder->html)) {
-            $fb .= $feedbackholder->html;
+        ])->trigger(); // Trigger the event
+        //IMPORTANT: Make sure only markup is generated and all the API-Calls and whatever else one wants to do 
+        //use moodle external web service api to do for example Ajax calls
+        // Now we collect the feedback form the holder
+        if (!empty($holder->htmls)) {
+            $fb .= implode('', $holder->htmls);
         }
+        //EDIT END
 
         // Pass the feedback through format_text to activate filters.
         // Try to ensure it makes minimal changes.

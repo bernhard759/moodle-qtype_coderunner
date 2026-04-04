@@ -15,7 +15,7 @@
 // along with CodeRunner.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * CodeRunner question graded event.
+ * CodeRunner question feedbacked event.
  *
  * @package    qtype_coderunner
  * @copyright  2026 Bernhard Gailer
@@ -24,18 +24,19 @@
 
 namespace qtype_coderunner\event;
 
-class question_graded extends \core\event\base {
+class question_feedbacked extends \core\event\base {
     protected function init() {
-        $this->data['edulevel'] = self::LEVEL_PARTICIPATING;
-        $this->data['crud'] = 'u';
+        $this->data['edulevel'] = self::LEVEL_PARTICIPATING; //User action
+        $this->data['crud'] = 'u'; //Update
+        $this->data['objecttable'] = 'question_attempt_steps'; //Must fit to the objectid from event creation
     }
 
     public static function get_name() {
-        return 'CodeRunner question graded';
+        return 'CodeRunner question feedbacked';
     }
 
     public function get_description() {
-        return "CodeRunner question graded";
+        return "CodeRunner question feedbacked";
     }
 
     public function get_outcome() {
